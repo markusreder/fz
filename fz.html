@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Willst du mit mir FZ sein?</title>
+    <style>
+        :root {
+            --bg-color: #fff0f5;
+            --card-bg: #ffffff;
+            --primary-color: #ff85a1;
+            --secondary-color: #fbb1bd;
+            --text-color: #5a4a4f;
+            --accent-color: #ff4d6d;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            font-family: 'Nunito', sans-serif;
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        .wrapper {
+            position: relative;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .container {
+            position: relative;
+            background: var(--card-bg);
+            padding: 2.5rem 2rem;
+            border-radius: 35px;
+            box-shadow: 0 15px 35px rgba(255, 133, 161, 0.25);
+            text-align: center;
+            border: 3px solid #ffe3e9;
+            z-index: 2;
+        }
+
+        /* Die Süßmäuse */
+        .mouse-decoration {
+            position: absolute;
+            font-size: 3rem;
+            z-index: 1;
+            bottom: -20px;
+            transition: transform 0.4s ease;
+        }
+        .mouse-left { left: -10px; transform: rotate(-20deg); }
+        .mouse-right { right: -10px; transform: rotate(20deg) scaleX(-1); }
+
+        h1 {
+            font-size: 1.7rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-color);
+            font-weight: 800;
+        }
+
+        .heart {
+            font-size: 3rem;
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .options-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .option-label {
+            display: block;
+            padding: 1rem;
+            background-color: #fff;
+            border: 2px solid var(--secondary-color);
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 700;
+        }
+
+        input[type="radio"] { display: none; }
+
+        input[type="radio"]:checked + .option-label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: scale(1.03);
+        }
+
+        /* Das versteckte Datumsfeld */
+        #dateInputContainer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, margin 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #dateInputContainer.visible {
+            max-height: 100px;
+            margin-top: 10px;
+        }
+
+        input[type="date"] {
+            border: 2px solid var(--secondary-color);
+            padding: 0.8rem;
+            border-radius: 12px;
+            font-family: inherit;
+            color: var(--text-color);
+            outline: none;
+            width: 80%;
+            text-align: center;
+        }
+
+        .submit-btn {
+            margin-top: 1.5rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 1.1rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+        }
+
+        /* Hover-Effekt Mäuse */
+        .wrapper:hover .mouse-left { transform: rotate(-30deg) translate(-5px, -10px); }
+        .wrapper:hover .mouse-right { transform: rotate(30deg) scaleX(-1) translate(-5px, -10px); }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="mouse-decoration mouse-left">🐭</div>
+    <div class="mouse-decoration mouse-right">🐭</div>
+
+    <div class="container">
+        <span class="heart">💖</span>
+        <h1>Willst du mit mir FZ sein?</h1>
+        
+        <form id="fzForm">
+            <div class="options-form">
+                <label>
+                    <input type="radio" name="fz_answer" value="ja" required>
+                    <span class="option-label">Ja! ✨</span>
+                </label>
+
+                <label>
+                    <input type="radio" name="fz_answer" value="vielleicht">
+                    <span class="option-label">Vielleicht... 🤔</span>
+                </label>
+
+                <label>
+                    <input type="radio" name="fz_answer" value="anderes_datum" id="radioDatum">
+                    <span class="option-label">Ja, aber an einem anderen Tag! 📅</span>
+                </label>
+
+                <div id="dateInputContainer">
+                    <input type="date" id="calendarPicker">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Abschicken 💌</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('fzForm');
+    const dateContainer = document.getElementById('dateInputContainer');
+    const calendarPicker = document.getElementById('calendarPicker');
+    const radios = document.querySelectorAll('input[name="fz_answer"]');
+
+    // Zeige den Kalender nur, wenn die dritte Option gewählt ist
+    radios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            if (e.target.id === 'radioDatum') {
+                dateContainer.classList.add('visible');
+                calendarPicker.required = true;
+            } else {
+                dateContainer.classList.remove('visible');
+                calendarPicker.required = false;
+            }
+        });
+    });
+
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        const selected = document.querySelector('input[name="fz_answer"]:checked').value;
+        
+        if(selected === 'ja') {
+            alert('Juhu! Ich freue mich riesig! 💖🐭');
+        } else if(selected === 'vielleicht') {
+            alert('Ich werde alles geben, um dich zu überzeugen! 😉');
+        } else if(selected === 'anderes_datum') {
+            const date = calendarPicker.value;
+            const formattedDate = date ? new Date(date).toLocaleDateString('de-DE') : "einem Tag deiner Wahl";
+            alert(`Abgemacht! Dann halten wir den ${formattedDate} fest! 🥰📅`);
+        }
+    };
+</script>
+
+</body>
+</html>
